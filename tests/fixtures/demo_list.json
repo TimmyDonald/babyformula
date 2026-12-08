@@ -1,0 +1,41 @@
+{
+  "count": 4,
+  "rows": [
+    {
+      "pfzcbh": "DEMO-001",
+      "infosharId": "demo-1",
+      "infosharTime": "2026-12-01 00:00:00",
+      "pfcpmc": "虚构样本1 牛乳演示配方（1段）",
+      "pftymc": "虚构演示",
+      "zczzt": "有效",
+      "yxqz": "2099-12-31"
+    },
+    {
+      "pfzcbh": "DEMO-002",
+      "infosharId": "demo-2",
+      "infosharTime": "2026-12-01 00:00:00",
+      "pfcpmc": "虚构样本2 山羊乳演示配方（1段）",
+      "pftymc": "虚构演示",
+      "zczzt": "有效",
+      "yxqz": "2099-12-31"
+    },
+    {
+      "pfzcbh": "DEMO-003",
+      "infosharId": "demo-3",
+      "infosharTime": "2026-12-01 00:00:00",
+      "pfcpmc": "虚构样本3 演示配方（2段）",
+      "pftymc": "虚构演示",
+      "zczzt": "有效",
+      "yxqz": "2099-12-31"
+    },
+    {
+      "pfzcbh": "DEMO-004",
+      "infosharId": "demo-4",
+      "infosharTime": "2026-12-01 00:00:00",
+      "pfcpmc": "虚构样本4 演示配方（3段）",
+      "pftymc": "虚构演示",
+      "zczzt": "有效",
+      "yxqz": "2099-12-31"
+    }
+  ]
+}

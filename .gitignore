@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 运行产物
+*.log
+data/server.log
+
+# 编辑器等
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# 本地环境、凭据与临时文件
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.tmp
+data/private/
+private/
+
+# 默认不提交本地资料或生成快照
+/data/
+/reports/
+/web/standalone.html
