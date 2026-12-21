@@ -33,10 +33,10 @@ tbody tr:nth-child(even){background:#141b2b}
 .rowlist td{white-space:nowrap}
 .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;margin:1px}
 .t-go{background:#123a24;color:#5be08a}.t-cow{background:#1a2b4a;color:#7fb0ff}
-.t-tab{background:#3a2d10;color:#ffcf6b}.t-rec{background:#2d1440;color:#c88bff}
-.t-main{background:#12314f;color:#6fc0ff}.t-exp{background:#4a1a20;color:#ff8a97}
+.t-tab{background:#3a2d10;color:#98500b}.t-rec{background:#2d1440;color:#c88bff}
+.t-main{background:#12314f;color:#6fc0ff}.t-exp{background:#4a1a20;color:#ac2335}
 .t-in{background:#0f3a3a;color:#5fd6d6}
-.t-flag{background:#243046;color:#a9bde0}.t-flagHL{background:#1c4a2e;color:#8ff0b0}
+.t-flag{background:#243046;color:#a9bde0}.t-flagHL{background:#1c4a2e;color:#156947}
 .sr{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
 .sk{color:var(--dim);font-size:12px}.sv{font-size:13px}
 .st-有效{color:var(--good)}.st-注销,.st-撤销,.st-无效{color:var(--bad)}
@@ -63,67 +63,218 @@ tbody tr:nth-child(even){background:#141b2b}
 .small{font-size:12px;color:var(--dim)}
 .legend{margin:8px 0;font-size:12px;color:var(--dim)}
 .legend .diff{background:#3a1e28;padding:1px 6px;border-radius:4px;color:#ff9aa8}
-</style>
-</head>
-<body>
-<header>
-  <h1>婴幼儿配方奶粉（1–3段）注册配方对比 <span class="small">本地查询与对比</span></h1>
-  <div class="stats" id="stats">加载中…</div>
-</header>
+:root{--bg:#f6f9f7;--panel:white;--panel2:#eff4f2;--line:#dce5e1;--txt:#153c35;--dim:#5c716c;--acc:#11765e;--good:#187653;--bad:#b33533;--chip:var(--panel2)}
+body{background:var(--bg);color:var(--txt);accent-color:var(--acc);--radius:18px}
+button,select,input{font:inherit;cursor:pointer;color:inherit;border:none;background:none}
+header,.brand,.query,aside,.tools,.actions,.tabs,.hero{display:flex;align-items:center}
+header{background:white;position:static;padding:0 max(5%,(100% - 1240px)/2);height:76px;gap:3%}
+.brand{font:bold 24px Georgia;color:var(--acc);gap:9px;letter-spacing:-.8px}
+.tabs{margin:0;gap:20px}
+.tabs button,.tabs button.on{background:none;border:none;border-radius:0;padding:12px 4px;font-size:14px}
+.tabs button.on{color:var(--acc);box-shadow:0 2px var(--acc)}
+.wrap{width:90%;max-width:1240px;padding:0 0 36px}
+[role=status],footer{color:var(--dim);font-size:12px;margin:16px 0}
+.hero{position:relative;background:#dff4ec;border-radius:var(--radius);overflow:hidden;padding:38px 46px;flex-direction:column;align-items:start;gap:22px}
+.scene{position:absolute;right:0;bottom:0;width:56%}
+.intro,.query{position:relative}
+small{color:var(--dim);font-size:13px}
+h1{margin:4px 0 0;font-size:36px;letter-spacing:1px}
+.query{background:white;width:min(500px,55%);padding:7px 7px 7px 18px;gap:12px;border:1px solid var(--line);border-radius:12px;color:var(--dim)}
+.query input{min-width:0;flex:1;cursor:text;color:var(--txt)}
+.btn{padding:10px 20px;border-radius:9px}
+button:hover:not(:disabled){filter:brightness(.9);text-decoration:underline}
+aside{margin-top:18px;gap:12px;padding:16px 20px;background:white;border-radius:var(--radius);border:1px solid var(--line);flex-wrap:wrap;font-size:13px}
+aside>strong{display:none}
+aside select,summary{background:var(--panel2);padding:9px 14px;border-radius:8px;cursor:pointer}
+details{position:relative}
+.checks,#flagBar{position:absolute;top:110%;right:0;width:300px;display:flex;flex-wrap:wrap;gap:8px;background:white;padding:16px;box-shadow:0 10px 30px #13263024;border-radius:12px;z-index:9}
+#more{margin-left:auto}
+.chk{color:var(--txt)}
+.tools{gap:12px;margin:26px 0 16px;font-size:13px;color:var(--dim)}
+.tools strong{margin-right:auto;color:var(--txt);font-size:20px}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+article{display:grid;grid-template-columns:auto 1fr;gap:10px 20px;background:white;border:1px solid var(--line);border-radius:var(--radius);padding:24px;align-items:center}
+article:has(:checked){border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+h3{margin:5px 0;font-size:18px}
+.valid,.origin{font-size:13px;color:var(--dim)}
+.tag,.t-in{background:var(--panel2);color:var(--txt);padding:4px 9px;font-size:12px;border-radius:6px}
+.t-go,.t-tab,.t-exp{background:#ffead5;color:#93461e}.t-cow{background:#e1f1ff;color:#25548b}
+.actions{grid-column:1/-1;justify-content:space-between;border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
+.actions label{cursor:pointer}
+input[type=checkbox]{width:16px;height:16px;vertical-align:middle;margin:0 5px 2px 0}
+.view{color:var(--acc);font-weight:bold}
+footer{border-top:1px solid var(--line);padding-top:18px}
+tbody tr:nth-child(even),.cmp .grp td{background:var(--panel2);color:var(--txt)}
+.cmp td.diff,.legend .diff{background:#ffebd9;color:#873e11}
+.nav,.pager{flex-wrap:wrap}
+.detail,.sv,article{overflow-wrap:anywhere;min-width:0}
+body:is([data-view=walk],[data-view=src],[data-view=cmp]) .tools{display:none}
+main{min-width:0}
+main>div:not(#v-list){margin-top:20px}
+.B{--acc:#2455da;--bg:#f4f6fb;--panel2:#edf2fc;--line:#dce3ef;--txt:#172946;--dim:#536782;--radius:9px}
+.B .layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px}
+.B aside{flex-direction:column;align-items:stretch;margin:0;gap:9px}
+.B #more{margin:6px 0 0}
+.B .checks,.B #flagBar{position:static;box-shadow:none;width:auto;padding:12px 0}
+.B .hero{flex-direction:row;justify-content:space-between;background:none;padding:14px 0 28px;align-items:center}
+.B .tools{margin-top:4px}
+@media(max-width:1100px){
+header{height:auto;flex-wrap:wrap;padding-block:14px;gap:10px}
+.tabs{order:3;width:100%;overflow:auto;white-space:nowrap}
+.B .layout{display:block}
+.B aside{flex-direction:row;align-items:center;margin-bottom:20px}
+.B aside strong{display:none}
+}
+@media(max-width:800px){
+.results{grid-template-columns:1fr}
+.hero,.B .hero{padding:20px;flex-direction:column;align-items:stretch;gap:16px}
+.B .hero{padding:10px 0 20px}
+.scene{width:65%;bottom:55px;right:-14%}
+h1{font-size:25px}
+.query{width:100%;padding:6px 6px 6px 10px;gap:5px}
+.brand{font-size:19px;gap:5px}
+.tabs{gap:14px}
+.tabs button,.tabs button.on{font-size:13px;padding:7px 1px}
+aside,.B aside{padding:12px;gap:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+aside select,summary{padding:8px 5px;min-width:0}
+#more,.B #more{margin:0}
+details{position:static}
+details[open]{grid-column:1/-1}
+.checks,#flagBar{position:static;width:100%;box-shadow:none;padding:8px}
+.tools{flex-wrap:wrap;gap:6px;font-size:12px;margin:18px 0 12px}
+.tools strong{width:100%;font-size:17px}
+.tools button{padding:7px 3px}
+.tools .btn{margin-left:auto;padding:8px}
+article,.B article{padding:15px;gap:9px 12px;grid-template-columns:auto 1fr}
+h3{font-size:16px}
+.sr{grid-template-columns:1fr}
+.pager{font-size:12px}
+}
+.tabs button.on{box-shadow:none;border-bottom:2px solid var(--acc)}
+@media(max-width:800px){.scene{right:-7%;bottom:67px;width:59%}}
+.B .scene{display:none}@media(min-width:1101px){.B aside strong{display:block}}.art{display:grid;place-items:center;grid-row:1/4}
+.switch{margin-left:auto;display:flex;padding:4px;background:var(--panel2);border-radius:12px}
+.switch button{display:flex;align-items:center;gap:6px;border-radius:9px;padding:8px 14px;font-weight:600;color:var(--dim)}
+.switch [aria-pressed=true]{background:var(--acc);color:#fff}
+.switch svg{width:16px;height:16px;fill:currentColor}
+.art{--size:146px;width:calc(var(--size)*.76);height:var(--size);background:url(cans.webp) no-repeat;background-size:263.158% 200%;background-position:9.677% 0;color:#087766;align-self:start}
+.art.goat{background-position:90.323% 0;color:#c56620}
+.art.mixed{background-position:9.677% 100%;color:#8147a0}
+.art.unknown{background-position:90.323% 100%;color:#456889}
+.art b{font:900 calc(var(--size)*.37)/1 "Segoe UI",sans-serif;transform:translateY(-18%);text-shadow:0 1px 0 #0003,0 2px 3px #0003}
+.nutrients{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px}
+.tag[style]{background:var(--panel2)!important;color:var(--txt)!important}
+.tag sup{color:var(--dim)!important}
+.t-exp{color:var(--bad);background:#ffe7e7}
+.records{min-width:725px;background:white}
+.records td,.records th{border-width:0 0 1px;padding:14px 9px}
+.records td:nth-child(2){width:29%}
+.records td:nth-child(4){width:113px;white-space:nowrap}.records td:nth-child(4) b{display:block}.records .tag{padding:2px 5px}.records td{padding-block:10px}
+.records td:nth-child(5){width:32%}
+.records td:last-child{white-space:nowrap}
+.records h3{font-size:15px}
+.records tr:has(:checked){background:#dceaff}
+.records tr:hover{background:#e8f0fb}
+.records small{font-size:12px}
+.tools{flex-wrap:wrap}
+#flagBar{max-height:48vh;overflow:auto}
+body:not([data-view=list]) .hero,body:not([data-view=list]) aside,body:not([data-view=list]) .tools{display:none}
+body:not([data-view=list]) .layout{display:block}
+body[data-view=rec] aside{display:flex}
+body[data-view=rec] aside>:is(strong,#fStage,#fStatus,label[for=fStage],label[for=fStatus],#more){display:none}
+body[data-view=rec] aside details{margin-left:auto}
+
+body[data-view=rec] #flagBar{position:static;width:auto;box-shadow:none}
+body[data-view=rec] aside details[open]{width:100%}
+.note{font-size:12px;color:var(--dim);margin:15px 0}
+[data-view=list] .note{margin-bottom:0}
+.detail h2{font-size:20px}
+.nav{margin-top:22px}
+@media(max-width:800px){
+ .art{--size:96px}.tabs button{white-space:nowrap}
+ .switch button{padding:7px 9px;font-size:12px}
+ .switch svg{width:13px}
+ .brand{font-size:18px}
+ .switch{gap:0}
+ .tools{gap:5px}
+ .tools button{font-size:12px}
+ .tabs{scrollbar-width:thin}
+ .records td:first-child{position:sticky;left:0;background:white}
+}
+@media(max-width:365px){.switch svg{display:none}.switch button{padding:6px}}
+@media print{
+ header,.hero,aside,.tools,.note,footer,.rm,.btn{display:none!important}
+ .scroll{max-height:none!important;overflow:visible}
+ .wrap{width:100%}
+}
+.portrait{float:right;margin-left:14px}.detail{display:flow-root}.detail .scroll{clear:both}.detail .kv{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.tag.matched[style]{background:#cdece0!important;color:#125e4a!important}
+@media(min-width:1101px){.B aside{align-self:start}}
+@media(max-width:800px){.B aside details[open]{grid-column:1/-1}}
+</style></head><body data-view="list">
+<header><div class="brand"><svg width="34" height="38" viewBox="0 0 36 40"><path fill="currentColor" d="M18 1Q34 17 34 24a16 16 0 1 1-32 0Q2 17 18 1"/><path fill="white" d="M8 23q10 6 20-1a10 10 0 0 1-20 1"/></svg>Babyformula</div><div class="tabs">
+    <button data-v="list" class="on">配方查询</button>
+    <button data-v="walk">逐款查看</button>
+    <button data-v="cmp">并排对比</button>
+    <button data-v="rec">候选发现</button>
+    <button data-v="src">数据来源</button>
+  </div>
+
+  <div class="switch" role="group" aria-label="查询结果布局">
+<button data-layout="cards" aria-pressed="true"><svg viewBox="0 0 16 16"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>卡片</button>
+<button data-layout="table" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M1 2h14v3H1zM1 7h14v2H1zM1 11h14v2H1z"/></svg>表格</button></div></header>
 <div class="wrap">
-  <div class="filters">
-    <label>段数</label>
+<section class="hero">
+<svg class="scene" viewBox="0 0 670 250" aria-hidden="true">
+<circle cx="453" cy="83" r="52" fill="#ffcd71"/>
+<path fill="#fff" d="M221 73q6-18 26-14a26 26 0 0 1 49 3q17-2 21 11M530 52q4-12 18-10a19 19 0 0 1 35 1q17-2 19 9"/>
+<path fill="#a2d4bc" d="M0 250Q270 21 670 164V250"/>
+<path fill="#70b79d" d="M130 250Q411 68 670 102V250"/>
+<path fill="#c5df97" d="M30 250Q299 87 670 221V250"/>
+<path fill="#fffae2" d="M472 152q-140 12-109 42t-133 56h151q57-22 18-54t73-44"/>
+<g fill="#246e59"><path d="M340 147l19-73 19 73M312 144l16-52 16 52M567 148l22-85 22 85M602 156l16-63 16 63"/></g>
+<path fill="#fff6dc" d="M421 151v-39l30-31 31 31v39"/><path fill="#e07d51" d="M482 112h64v39h-64"/><path fill="#20564c" d="M412 114l38-38h68l35 38h-74l-28-29-28 29M439 151v-25h23v25M495 124h12v12h-12M520 124h12v12h-12"/>
+<path fill="#419678" d="M377 250q130-88 293-80v80"/>
+<g stroke="#fff7d9" stroke-width="5" fill="none"><path d="M489 220q86-31 181-33M505 201v33m42-46v34m46-44v32m48-38v33"/></g>
+<g stroke="#fff" stroke-width="3"><path d="M173 202l9 9m0-9-9 9m46-25 8 8m0-8-8 8m49 16 8 8m0-8-8 8"/></g></svg>
+<div class="intro"><small>婴幼儿配方奶粉　/　1 – 3 段</small><h1>查询注册配方</h1></div>
+<div class="query"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="fQ" aria-label="搜索" placeholder="品牌、产品名称、企业或注册号"><button class="btn" id="doSearch">搜索</button></div>
+</section>
+<div class="layout"><aside><strong>筛选条件</strong><label for="fStage">段数</label>
     <select id="fStage"><option value="1">1段</option><option value="2">2段</option><option value="3">3段</option><option value="">全部</option></select>
-    <label>状态</label>
+    <label for="fStatus">状态</label>
     <select id="fStatus"><option value="有效">有效</option><option value="">全部</option><option value="注销">注销</option><option value="撤销">撤销</option><option value="无效">无效</option></select>
-    <label>乳源（仅明确文本）</label>
+    <label for="fMilk">乳源文本</label>
     <select id="fMilk"><option value="">全部</option><option value="cow">明确牛乳词</option><option value="goat">明确羊乳词</option><option value="unknown">未判定</option></select>
-    <input type="text" id="fQ" placeholder="搜索 品牌/产品/企业/注册号…">
-    <label class="chk"><input type="checkbox" id="fTab"> 仅表格已收录</label>
+
+<details id="more"><summary>更多筛选</summary><div class="checks"><label class="chk"><input type="checkbox" id="fTab"> 仅表格已收录</label>
     <label class="chk"><input type="checkbox" id="fNotTab"> 仅表格未收录</label>
     <label class="chk"><input type="checkbox" id="fValid" checked> 排除已过期</label>
     <label class="chk"><input type="checkbox" id="fFet" checked> 仅含成分数据</label>
-    <button class="btn" id="doSearch">查询</button>
-    <button class="btn ghost" id="doReset">重置</button>
-    <span style="flex:1"></span>
-    <span class="pill">已选 <b id="selCount">0</b></span>
-    <button class="btn ghost" id="selPage" title="勾选当前页全部行">全选本页</button>
-    <button class="btn ghost" id="selAll" title="按当前筛选条件勾选全部结果（最多 12 款）">全选结果</button>
-    <button class="btn ghost" id="selClear">清空勾选</button>
-    <button class="btn ghost" id="cmpSel">并排对比选中</button>
-  </div>
-  <div class="filters" id="flagBar" style="gap:6px">
-    <label>营养表列示项</label>
-  </div>
-
-  <div class="tabs">
-    <button data-v="list" class="on">清单浏览</button>
-    <button data-v="walk">逐个遍历</button>
-    <button data-v="cmp">并排对比</button>
-    <button data-v="rec">候选发现</button>
-    <button data-v="src">数据来源说明</button>
-  </div>
-
-  <div id="v-list"></div>
+    </div></details>
+<details><summary>营养表列示项 <b id="hits"></b></summary><div id="flagBar"></div></details>
+<button id="doReset" class="btn ghost">重置</button></aside>
+<main><div class="tools"><strong id="count"></strong><button id="selPage">选本页前 12 款</button><button id="selAll">选前 12 款</button><button id="selClear">清空</button><button class="btn" id="cmpSel">对比 (<span id="selCount">0</span>/12)</button></div>
+<div id="v-list"></div>
   <div id="v-walk" style="display:none"></div>
   <div id="v-cmp" style="display:none"></div>
   <div id="v-rec" style="display:none"></div>
   <div id="v-src" style="display:none"></div>
-</div>
+</main></div><p class="note">奶粉罐为乳源与段数示意图，非实际产品包装。营养项仅表示来源表列示。</p><footer id="stats"></footer></div>
 
 <script>
 const api=(p,q)=>fetch('/api/'+p+'?'+new URLSearchParams(q)).then(r=>r.json());
 const FLAGS=["乳铁蛋白","OPO","HMO","益生元GOS","益生元FOS","益生菌","DHA","ARA","叶黄素","MFGM乳脂球膜","核苷酸","骨桥蛋白","神经节苷脂","α-乳白蛋白","磷脂","CPP","乳清蛋白","牛磺酸","胆碱","肌醇","左旋肉碱"];
 let FDEF={};// name -> {category,evidence,effect}
-const CAT_COLOR={肠道:"#1c4a2e|#8ff0b0",免疫:"#3a2350|#c9a0ff",视认:"#14384f|#7fd0ff",基础:"#2b3040|#aab6d0"};
+const CAT_COLOR={肠道:"#1c4a2e|#156947",免疫:"#3a2350|#c9a0ff",视认:"#14384f|#7fd0ff",基础:"#2b3040|#aab6d0"};
 const TIERS=["必须","强","中","弱"];
-const TIER_COLOR={"必须":"#9db8e8","强":"#5be08a","中":"#ffcf6b","弱":"#a0a8c0"};
+const TIER_COLOR={"必须":"#9db8e8","强":"#5be08a","中":"#98500b","弱":"#a0a8c0"};
 let state={view:'list',page:1,size:50,total:0,rows:[],sel:new Set(),walkList:[],walkIdx:0,flags:new Set()};
 const $=s=>document.querySelector(s);
-const esc=s=>(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replaceAll(String.fromCharCode(34),'&quot;');
 function flagChip(f,hit){const d=FDEF[f]||{};const [bg,fg]=(CAT_COLOR[d.category]||CAT_COLOR['基础']).split('|');
   const c=hit?CAT_COLOR['免疫'].split('|'):[bg,fg];const tc=TIER_COLOR[d.tier]||'#a0a8c0';
-  return `<span class="tag" style="background:${hit?c[0]:bg};color:${hit?c[1]:fg}" title="${esc(d.category||'')}赛道 · 层级:${esc(d.tier||'')} · 证据:${esc(d.evidence||'')} · ${esc(d.effect||'')}">${esc(f)}${d.tier?'<sup style="color:'+tc+'">'+esc(d.tier)+'</sup>':''}</span>`;}
+  return `<span class="tag ${hit?'matched':''}" style="background:${hit?c[0]:bg};color:${hit?c[1]:fg}" title="${esc(d.category||'')}赛道 · 层级:${esc(d.tier||'')} · 证据:${esc(d.evidence||'')} · ${esc(d.effect||'')}">${esc(f)}${d.tier?'<sup style="color:'+tc+'">'+esc(d.tier)+'</sup>':''}</span>`;}
 
 async function loadStats(){const s=await api('stats');
   $('#stats').innerHTML=`共 <b>${s.total}</b> 条注册配方 · 已抓取成分 <b>${s.fetched}</b> 条 · 营养成分 <b>${s.nutrients}</b> 行 · `
@@ -137,9 +288,16 @@ function filters(){return{stage:$('#fStage').value,status:$('#fStatus').value,q:
   recommended:$('#fRec')&&$('#fRec').checked?'1':'',fetched:$('#fFet').checked?'1':'',
   flag:[...state.flags].join(','),page:state.page,size:state.size};}
 
-async function search(){const d=await api('products',filters());state.rows=d.rows;state.total=d.total;
-  if(state.view==='list')renderList();else{state.walkList=d.rows;state.walkIdx=0;renderWalk();}}
-
+let requestId=0;
+async function search(){
+  const id=++requestId;
+  setView('list');
+  $('#hits').textContent=state.flags.size||'';
+  const d=await api('products',filters());
+  if(id!==requestId)return;
+  state.rows=d.rows;state.total=d.total;
+  renderList();
+}
 function flagsHtml(r){
   return (r.flags||'').split(',').filter(Boolean).map(f=>`<span class="tag" title="营养成分表列示">${esc(f)}</span>`).join(' ');
 }
@@ -147,20 +305,57 @@ function tags(r){let h='';const ms={goat:'明确羊乳词',cow:'明确牛乳词'
   h+=`<span class="tag ${r.milk_source==='goat'?'t-go':r.milk_source==='cow'?'t-cow':''}" title="${esc(r.milk_source_basis||'')}">${ms[r.milk_source]||'乳源未判定'}</span>`;
   if(r.in_table)h+='<span class="tag t-tab">表格</span>';if(r.is_recommended)h+='<span class="tag t-rec">历史勾选</span>';
   if(r.is_expired)h+='<span class="tag t-exp">已过期</span>';
-  if(r.detail_fetched)h+='<span class="tag t-in">含成分'+r.n_nutrients+'</span>';else h+='<span class="tag" style="background:#2a2233;color:#7a6a92">仅基本信息</span>';return h;}
+  if(r.detail_fetched)h+='<span class="tag t-in">含成分'+r.n_nutrients+'</span>';else h+='<span class="tag" >仅基本信息</span>';return h;}
 
+function chooseLayout(mode){
+  document.body.classList.toggle('B',mode==='table');
+  document.querySelectorAll('[data-layout]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.layout===mode));
+  if(state.view==='list')renderList();
+  else { setView('list');search(); }
+}
+document.querySelectorAll('[data-layout]').forEach(b=>b.onclick=()=>chooseLayout(b.dataset.layout));
+document.addEventListener('click',e=>{
+  if(!document.body.classList.contains('B')&&innerWidth>800)
+    document.querySelectorAll('aside details[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')document.querySelectorAll('aside details').forEach(d=>d.open=false);
+});
+function canArt(r){
+  const milk=['cow','goat','mixed'].includes(r.milk_source)?r.milk_source:'unknown';
+  const stage=[1,2,3].includes(+r.stage)?+r.stage:'';
+  return `<div class="art ${milk}" title="乳源与段数示意图" aria-hidden="true"><b>${stage}</b></div>`;
+}
+function resultRow(r,table){
+  const reg=esc(r.reg);
+  const select=`<input aria-label="选择 ${reg}" type="checkbox" class="selck" data-reg="${reg}" ${state.sel.has(r.reg)?'checked':''}>`;
+  const product=`<small>${esc(r.brand)}　/　${reg}</small><h3>${esc(r.product_name)}</h3>`;
+  const info=`<b class="st-${esc(r.status)}">● ${esc(r.status)}</b>${table?'':'　'}至 ${esc(r.valid_until)||'—'}`;
+  const view=`<button class="view" data-reg="${reg}">详情 →</button>`;
+  const flags=flagsHtml(r);
+  if(table)return `<tr><td>${select}</td><td>${product}</td>
+    <td>${esc(r.country)||'—'}<br>${esc(r.process)}</td><td>${info}</td>
+    <td>${tags(r)}<div>${flags}</div></td><td>${view}</td></tr>`;
+  return `<article>${canArt(r)}<div class="product">${product}</div>
+    <div class="valid">${info}</div><div class="tags">${tags(r)}</div>
+    ${flags?'<div class="nutrients">'+flags+'</div>':''}
+    <div class="actions"><label>${select} 加入对比</label>${view}</div></article>`;
+}
 function renderList(){
-  let h=`<div class="legend">勾选左列或用顶部「全选本页/全选结果」批量加入，再点「并排对比选中」即可直接对比（不必逐个进详情，最多 ${12} 款）。共 ${state.total} 条。</div>`;
-  h+='<div class="scroll"><table class="rowlist"><thead><tr><th></th><th>品牌</th><th>产品名称</th><th>注册号</th><th>原产国</th><th>工艺</th><th>状态</th><th>有效期至</th><th>营养表列示项</th><th>标记</th><th></th></tr></thead><tbody>';
-  for(const r of state.rows){const ck=state.sel.has(r.reg)?'checked':'';
-    h+=`<tr><td><input type="checkbox" class="selck" data-reg="${esc(r.reg)}" ${ck}></td>`
-     +`<td>${esc(r.brand)}</td><td>${esc(r.product_name)}</td><td class="muted">${esc(r.reg)}</td>`
-     +`<td>${esc(r.country)}</td><td>${esc(r.process)}</td>`
-     +`<td class="st-${esc(r.status)}">${esc(r.status)}</td><td>${esc(r.valid_until)}</td><td>${flagsHtml(r)||'<span class=muted>—</span>'}</td><td>${tags(r)}</td>`
-     +`<td><button class="btn ghost view" data-reg="${esc(r.reg)}">详情</button></td></tr>`;}
-  h+='</tbody></table></div>'+pager();
-  $('#v-list').innerHTML=h;bindList();}
-
+  $('#count').textContent='查询结果 · '+state.total;
+  $('#selPage').textContent=state.rows.length>12?'选本页前 12 款':'全选本页';
+  $('#selAll').textContent=state.total>12?'选前 12 款':'全选结果';
+  $('#selAll').hidden=state.total<=state.size;
+  $('#selPage').disabled=!state.rows.length;
+  const table=document.body.classList.contains('B');
+  const rows=state.rows.map(r=>resultRow(r,table)).join('');
+  const content=table?`<div class="scroll"><table class="records">
+    <thead><tr><th>选取</th><th>产品 / 注册号</th><th>产地 / 工艺</th>
+    <th>注册状态</th><th>标记与营养项</th><th>操作</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`:`<div class="results">${rows}</div>`;
+  $('#v-list').innerHTML=rows?content+pager():'<p>没有匹配的配方，请更换关键词或重置筛选。</p>';
+  bindList();updSel();
+}
 function pager(){const p=state.page,n=Math.max(1,Math.ceil(state.total/state.size));
   return `<div class="pager"><button class="btn ghost" id="prev" ${p<=1?'disabled':''}>‹ 上一页</button>`
     +`<span>第 ${p} / ${n} 页</span><button class="btn ghost" id="next" ${p>=n?'disabled':''}>下一页 ›</button>`
@@ -170,14 +365,23 @@ function bindList(){
   document.querySelectorAll('#v-list .selck').forEach(c=>c.onchange=e=>{const r=e.target.dataset.reg;e.target.checked?state.sel.add(r):state.sel.delete(r);updSel();});
   const sync=()=>{document.querySelectorAll('#v-list .selck').forEach(c=>c.checked=state.sel.has(c.dataset.reg));updSel();};
   const pb=$('#selPage'),ab=$('#selAll'),cb=$('#selClear');
-  if(pb)pb.onclick=()=>{state.rows.slice(0,12).forEach(r=>state.sel.add(r.reg));sync();};
+  if(pb)pb.onclick=()=>{state.rows.slice(0,12).forEach(r=>{if(state.sel.size<12)state.sel.add(r.reg)});sync();};
   if(cb)cb.onclick=()=>{state.sel.clear();sync();};
-  if(ab)ab.onclick=async()=>{const q=filters();q.page=1;q.size=12;const d=await api('products',q);d.rows.forEach(r=>state.sel.add(r.reg));sync();};
+  if(ab)ab.onclick=async()=>{const q=filters();q.page=1;q.size=12;const d=await api('products',q);d.rows.forEach(r=>{if(state.sel.size<12)state.sel.add(r.reg)});sync();};
   document.querySelectorAll('#v-list .view').forEach(b=>b.onclick=e=>{const r=e.target.dataset.reg;state.walkList=state.rows;state.walkIdx=state.walkList.findIndex(x=>x.reg===r);setView('walk');renderWalk();});
-  const pv=$('#prev'),nx=$('#next'),ps=$('#psize');if(pv)pv.onclick=()=>{state.page--;search();};
-  if(nx)nx.onclick=()=>{state.page++;search();};if(ps)ps.onchange=e=>{state.size=+e.target.value;state.page=1;search();};}
+  const pv=$('#prev'),nx=$('#next'),ps=$('#psize');if(pv)pv.onclick=()=>{state.page--;search().then(()=>$(".tools").scrollIntoView());};
+  if(nx)nx.onclick=()=>{state.page++;search().then(()=>$(".tools").scrollIntoView());};if(ps)ps.onchange=e=>{state.size=+e.target.value;state.page=1;search();};}
 
-function updSel(){$('#selCount').textContent=state.sel.size;if(state.sel.size)$('#cmpSel').textContent=`并排对比选中 (${state.sel.size})`;}
+function updSel(){
+  $('#selCount').textContent=state.sel.size;
+  $('[data-v=cmp]').textContent='并排对比'+(state.sel.size?' ('+state.sel.size+')':'');
+  $('#cmpSel').disabled=!state.sel.size;
+  for(const c of document.querySelectorAll('.selck,#wsel')){
+    if(c.dataset.reg)c.checked=state.sel.has(c.dataset.reg);
+    c.disabled=!c.checked&&state.sel.size>=12;
+  }
+  if($('#wcmp'))$('#wcmp').textContent='并排对比 ('+state.sel.size+'/12)';
+}
 
 async function renderWalk(){
   const r=state.walkList[state.walkIdx];if(!r){$('#v-walk').innerHTML='<p class="muted">无数据</p>';return;}
@@ -187,7 +391,7 @@ async function renderWalk(){
     +`<button class="btn ghost" id="wnext" ${state.walkIdx>=state.walkList.length-1?'disabled':''}>下一个 ›</button>`
     +`<label class="chk"><input type="checkbox" id="wsel" ${state.sel.has(p.reg)?'checked':''}> 加入对比</label>`
     +`<button class="btn ghost" id="wcmp">并排对比选中 (${state.sel.size})</button></div>`;
-  h+='<div class="detail"><h2>'+esc(p.brand)+' · '+esc(p.product_name)+'</h2>'
+  h+='<div class="detail"><div class="portrait">'+canArt(p)+'</div><h2>'+esc(p.brand)+' · '+esc(p.product_name)+'</h2>'
     +'<div class="small">'+esc(p.reg)+' · <span class="st-'+esc(p.status)+'">'+esc(p.status)+'</span> · '+esc(p.food_name)+'</div>'
     +'<div class="kv">'
     +kv('原产国',p.country)+kv('生产企业',p.company)+kv('生产工艺',p.process)+kv('批准日期',p.approve_date)
@@ -208,7 +412,7 @@ async function renderWalk(){
   $('#wprev').onclick=()=>{if(state.walkIdx>0){state.walkIdx--;renderWalk();}};
   $('#wnext').onclick=()=>{if(state.walkIdx<state.walkList.length-1){state.walkIdx++;renderWalk();}};
   $('#wsel').onchange=e=>{e.target.checked?state.sel.add(p.reg):state.sel.delete(p.reg);updSel();};
-  $('#wcmp').onclick=compareSel;}
+  $('#wcmp').onclick=compareSel;updSel();}
 function kv(k,v){return `<div><span>${k}</span>${esc(v)||'—'}</div>`;}
 
 async function compareSel(){if(!state.sel.size)return alert('请先勾选要对比的产品');
@@ -233,9 +437,14 @@ function renderCmp(d){
     h+='</tr>';}
   h+='</tbody></table></div><button class="btn" onclick="window.print()">打印/导出PDF</button>';
   $('#v-cmp').innerHTML=h;
-  document.querySelectorAll('#v-cmp .rm').forEach(x=>x.onclick=e=>{state.sel.delete(e.target.dataset.reg);updSel();compareSel();});}
+  document.querySelectorAll('#v-cmp .rm').forEach(x=>x.onclick=e=>{state.sel.delete(e.target.dataset.reg);updSel();if(state.sel.size)compareSel();else search();});}
 
-function setView(v){state.view=v;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+function setView(v){
+  if(v!==state.view){
+    window.scrollTo(0,0);
+    document.querySelectorAll('aside details').forEach(d=>d.open=false);
+  }
+  document.body.dataset.view=v;state.view=v;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   for(const x of['list','walk','cmp','rec','src'])$('#v-'+x).style.display=(x===v?'':'none');}
 
 // —— 营养表列示项筛选条 ——
@@ -247,7 +456,7 @@ function initFlagBar(){
     label.innerHTML=`<input type="checkbox"> ${esc(f)}`;
     label.querySelector('input').onchange=e=>{
       e.target.checked?state.flags.add(f):state.flags.delete(f);
-      if(state.view==='rec')renderRecommend();else{state.page=1;search();}
+      $('#hits').textContent=state.flags.size||'';if(state.view==='rec')renderRecommend();else{state.page=1;search();}
     };
     bar.appendChild(label);
   }
@@ -256,7 +465,7 @@ function initFlagBar(){
 // —— 客观候选发现视图（不排名、不设品牌白名单）——
 async function renderRecommend(){
   const q={flag:[...state.flags].join(','),goat:$('#fMilk').value==='goat'?'1':'',cow:$('#fMilk').value==='cow'?'1':''};
-  const d=await api('recommend',q);const rows=d.rows;
+  const d=await api('recommend',q);const rows=$('#fMilk').value==='unknown'?d.rows.filter(r=>r.milk_source==='unknown'):d.rows;
   let h=`<div class="legend"><b>客观候选口径</b>：1段 且 注册状态有效 且 未过期 且 未标记为本地工作表已收录；不设品牌白名单、不排序优劣、不构成推荐。当前命中 <b>${rows.length}</b> 款。营养项只表示官方营养表是否列示。</div>`;
   h+='<div class="scroll"><table class="rowlist"><thead><tr><th></th><th>品牌</th><th>产品名称</th><th>注册号</th><th>原产国</th><th>工艺</th><th>有效期至</th><th>营养表列示项</th><th></th></tr></thead><tbody>';
   for(const r of rows){const ck=state.sel.has(r.reg)?'checked':'';
@@ -265,7 +474,7 @@ async function renderRecommend(){
      +`<td>${esc(r.country)}${r.milk_source==='goat'?' <span class="tag t-go">明确羊乳词</span>':''}</td><td>${esc(r.process)}</td><td>${esc(r.valid_until)}</td>`
      +`<td>${flagsHtml(r)||'<span class=muted>—</span>'}</td>`
      +`<td><button class="btn ghost view" data-reg="${esc(r.reg)}">详情</button></td></tr>`;}
-  h+='</tbody></table></div>';$('#v-rec').innerHTML=h;bindRec(rows);}
+  h+='</tbody></table></div>';$('#v-rec').innerHTML=h;bindRec(rows);updSel();}
 function bindRec(rows){
   document.querySelectorAll('#v-rec .selck').forEach(c=>c.onchange=e=>{const r=e.target.dataset.reg;e.target.checked?state.sel.add(r):state.sel.delete(r);updSel();});
   document.querySelectorAll('#v-rec .view').forEach(b=>b.onclick=e=>{const r=e.target.dataset.reg;state.walkList=rows;state.walkIdx=rows.findIndex(x=>x.reg===r);setView('walk');renderWalk();});}
@@ -285,7 +494,11 @@ async function renderSource(){
   $('#v-src').innerHTML=h;}
 
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;setView(v);
-  if(v==='list')renderList();
+  if(v==='list')search();
+  else if(v==='cmp'){
+    if(state.sel.size)compareSel();
+    else $('#v-cmp').innerHTML='<p>请先在配方查询中勾选要对比的产品。</p>';
+  }
   else if(v==='walk'){state.walkList=state.rows;state.walkIdx=0;renderWalk();}
   else if(v==='rec')renderRecommend();
   else if(v==='src')renderSource();});
@@ -293,6 +506,12 @@ $('#doSearch').onclick=()=>{state.page=1;if(state.view==='rec')renderRecommend()
 $('#doReset').onclick=()=>{$('#fStage').value='1';$('#fStatus').value='有效';$('#fMilk').value='';$('#fQ').value='';
   $('#fTab').checked=false;$('#fNotTab').checked=false;$('#fValid').checked=true;$('#fFet').checked=true;
   state.flags.clear();document.querySelectorAll('#flagBar input').forEach(c=>c.checked=false);state.page=1;search();};
+for(const id of ['fStage','fStatus','fMilk','fTab','fNotTab','fValid','fFet']){
+  $('#'+id).onchange=()=>{
+    if(id==='fTab'||id==='fNotTab')$(id==='fTab'?'#fNotTab':'#fTab').checked=false;
+    $('#doSearch').click();
+  };
+}
 $('#fQ').onkeydown=e=>{if(e.key==='Enter'){state.page=1;search();}};
 $('#cmpSel').onclick=compareSel;
 // preload
@@ -303,7 +522,7 @@ $('#cmpSel').onclick=compareSel;
     const demo=document.createElement('p');
     demo.setAttribute('role','status');
     demo.textContent='当前为虚构演示数据，不对应真实产品或注册信息。';
-    $('header').after(demo);
+    $('.wrap').prepend(demo);
   }
   initFlagBar();
   await loadStats();await search();updSel();})();

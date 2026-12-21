@@ -46,7 +46,7 @@ class H(BaseHTTPRequestHandler):
             return
         ct = "text/html; charset=utf-8" if fp.endswith(".html") else \
             "text/css" if fp.endswith(".css") else \
-            "application/javascript" if fp.endswith(".js") else "text/plain"
+            "application/javascript" if fp.endswith(".js") else "image/webp" if fp.endswith(".webp") else "text/plain"
         with open(fp, "rb") as f:
             b = f.read()
         self.send_response(200)

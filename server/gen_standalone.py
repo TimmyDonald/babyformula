@@ -109,6 +109,10 @@ const api=(p,q)=>Promise.resolve((()=>{
  return {error:'no route'};})());"""
 
     html = open(SRC, encoding="utf-8").read()
+    import base64
+    with open(os.path.join(os.path.dirname(SRC), "cans.webp"), "rb") as asset:
+        uri = "data:image/webp;base64," + base64.b64encode(asset.read()).decode("ascii")
+    html = html.replace("url(cans.webp)", "url(" + uri + ")")
     if API_LINE not in html:
         raise SystemExit("api 行未找到——index.html 结构变了，请同步更新本生成器")
     html = html.replace(API_LINE, shim.replace("__DATA__", dj), 1)
