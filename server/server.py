@@ -6,6 +6,11 @@ import sqlite3
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+if __package__:
+    from . import milk_evidence
+else:
+    import milk_evidence
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(BASE)
 DB = os.path.join(ROOT, "data", "formula.db")
@@ -132,6 +137,8 @@ class H(BaseHTTPRequestHandler):
         if q.get("country"):
             where.append("country=?")
             args.append(q["country"][0])
+        if flag("mixed"):
+            where.append("milk_source='mixed'")
         if flag("goat"):
             where.append("milk_source='goat'")
         if flag("cow"):
@@ -211,6 +218,10 @@ class H(BaseHTTPRequestHandler):
                 if fg:
                     where.append("flags LIKE ?")
                     args.append("%" + fg + "%")
+        if q.get("mixed", [""])[0] == "1":
+            where.append("milk_source='mixed'")
+        if q.get("unknown_milk", [""])[0] == "1":
+            where.append("milk_source='unknown'")
         if q.get("goat", [""])[0] == "1":
             where.append("milk_source='goat'")
         if q.get("cow", [""])[0] == "1":
@@ -243,8 +254,9 @@ class H(BaseHTTPRequestHandler):
             "SELECT version_id,asset_url,media_type,source_url,observed_at,rights_basis,license,verification_status "
             "FROM media_asset WHERE reg=? AND verification_status='verified'", (reg,)
         ).fetchall()
+        local = c.execute("SELECT v FROM meta WHERE k='data_mode'").fetchone()[0] == "local"
         c.close()
-        self._json({"product": dict(pr), "nutrients": [dict(n) for n in ns],
+        self._json({"product": dict(pr), "milk_evidence": milk_evidence.evidence(reg).get(reg) if local else None, "nutrients": [dict(n) for n in ns],
                     "versions": [dict(v) for v in versions],
                     "ingredients": [dict(v) for v in ingredients], "media": [dict(v) for v in media]})
 

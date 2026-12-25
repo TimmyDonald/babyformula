@@ -211,6 +211,15 @@ body[data-view=rec] aside details[open]{width:100%}
 .tag.matched[style]{background:#cdece0!important;color:#125e4a!important}
 @media(min-width:1101px){.B aside{align-self:start}}
 @media(max-width:800px){.B aside details[open]{grid-column:1/-1}}
+.evidence{margin:12px 0;padding:14px 16px;background:var(--panel2);border-radius:10px;font-size:14px;line-height:1.9}
+
+.refs{display:flex;flex-wrap:wrap;gap:4px 16px;margin:5px 0}
+.refs span,.formula-items strong{color:var(--acc)}
+.formula-items{background:white;border-radius:10px;margin:10px 0;position:static}
+.formula-items summary{background:transparent;font-weight:bold;color:var(--acc)}
+.formula-items ol{columns:3 230px;padding:0 0 12px 38px;margin:4px 0}
+.formula-items li{break-inside:avoid;padding-right:10px}
+.formula-items p{padding:0 16px 12px}
 </style></head><body data-view="list">
 <header><div class="brand"><svg width="34" height="38" viewBox="0 0 36 40"><path fill="currentColor" d="M18 1Q34 17 34 24a16 16 0 1 1-32 0Q2 17 18 1"/><path fill="white" d="M8 23q10 6 20-1a10 10 0 0 1-20 1"/></svg>Babyformula</div><div class="tabs">
     <button data-v="list" class="on">配方查询</button>
@@ -244,8 +253,8 @@ body[data-view=rec] aside details[open]{width:100%}
     <select id="fStage"><option value="1">1段</option><option value="2">2段</option><option value="3">3段</option><option value="">全部</option></select>
     <label for="fStatus">状态</label>
     <select id="fStatus"><option value="有效">有效</option><option value="">全部</option><option value="注销">注销</option><option value="撤销">撤销</option><option value="无效">无效</option></select>
-    <label for="fMilk">乳源文本</label>
-    <select id="fMilk"><option value="">全部</option><option value="cow">明确牛乳词</option><option value="goat">明确羊乳词</option><option value="unknown">未判定</option></select>
+    <label for="fMilk">乳源</label>
+    <select id="fMilk"><option value="">全部</option><option value="cow">牛乳</option><option value="goat">羊乳</option><option value="mixed">混合乳源</option><option value="unknown">乳源未判定</option></select>
 
 <details id="more"><summary>更多筛选</summary><div class="checks"><label class="chk"><input type="checkbox" id="fTab"> 仅表格已收录</label>
     <label class="chk"><input type="checkbox" id="fNotTab"> 仅表格未收录</label>
@@ -260,7 +269,7 @@ body[data-view=rec] aside details[open]{width:100%}
   <div id="v-cmp" style="display:none"></div>
   <div id="v-rec" style="display:none"></div>
   <div id="v-src" style="display:none"></div>
-</main></div><p class="note">奶粉罐为乳源与段数示意图，非实际产品包装。营养项仅表示来源表列示。</p><footer id="stats"></footer></div>
+</main></div><p class="note">乳源依据注册品名及匹配的标签资料，详见单款详情。奶粉罐为乳源与段数示意图，非实际产品包装。营养项仅表示来源表列示。</p><footer id="stats"></footer></div>
 
 <script>
 const api=(p,q)=>fetch('/api/'+p+'?'+new URLSearchParams(q)).then(r=>r.json());
@@ -282,7 +291,7 @@ async function loadStats(){const s=await api('stats');
    +`客观候选池 <b>${s.rec_pool}</b> · 历史版本 <b>${s.versions||0}</b> · 已过期 <b>${s.expired}</b>`;}
 
 function filters(){return{stage:$('#fStage').value,status:$('#fStatus').value,q:$('#fQ').value,
-  goat:$('#fMilk').value==='goat'?'1':'',cow:$('#fMilk').value==='cow'?'1':'',
+  mixed:$('#fMilk').value==='mixed'?'1':'',goat:$('#fMilk').value==='goat'?'1':'',cow:$('#fMilk').value==='cow'?'1':'',
   in_table:$('#fTab').checked?'1':'',not_in_table:$('#fNotTab').checked?'1':'',
   unknown_milk:$('#fMilk').value==='unknown'?'1':'',valid:$('#fValid').checked?'1':'',
   recommended:$('#fRec')&&$('#fRec').checked?'1':'',fetched:$('#fFet').checked?'1':'',
@@ -301,7 +310,29 @@ async function search(){
 function flagsHtml(r){
   return (r.flags||'').split(',').filter(Boolean).map(f=>`<span class="tag" title="营养成分表列示">${esc(f)}</span>`).join(' ');
 }
-function tags(r){let h='';const ms={goat:'明确羊乳词',cow:'明确牛乳词',mixed:'混合乳源词',unknown:'乳源未判定'};
+function milkEvidence(p,e){
+  if(e?.content_hash!==p.content_hash)e=null;
+  const status={no_page:'尚无对应标签页',no_ingredients:'来源页未收录配料表',incomplete:'标签或注册日期缺失',
+    version_mismatch:'标签与注册版本不一致',conflict:'乳源信息需要复核',matched:'标签版本匹配'};
+  const levels={ingredient:'配料明确列出动物来源',base_only:'仅有奶基字段',name_only:'仅据注册品名',insufficient:'证据不足',conflict:'证据冲突或超出分类'};
+  const link=(url,title)=>url&&/^https:\/\/(?:www\.nznewmilk\.com\.cn|ypzsx\.gsxt\.gov\.cn)\//.test(url)?
+    `<a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${title} ↗</a>`:'';
+  let h='<section class="evidence"><b>乳源依据</b>　'+esc(p.milk_source_basis||'未判定');
+  if(e){
+    h+='<div class="refs"><span>'+esc(status[e.match_status])+' · '+esc(levels[e.evidence_level])+'</span>'+
+       link(e.official_url,'监管记录')+link(e.label_url,'纽奶乐标签来源')+'</div>';
+    if(e.label_observed)h+='<div class="small">标签核验日 '+esc(e.label_date||'未提供')+'　采集日 '+esc(e.label_observed.slice(0,10))+'　来源版本 '+esc(e.label_id.slice(0,10))+'</div>';
+    if(e.items.length){
+      const cited=e.items.filter(x=>x[1]).map(x=>esc(x[0]));
+      if(cited.length)h+='<div>乳源相关配料　'+cited.join('、')+'</div>';
+      h+='<details class="formula-items"><summary>查看标签配料转录（'+e.items.length+' 项）</summary><ol>'+
+        e.items.map(([name,animal])=>'<li>'+(animal?'<strong>'+esc(name)+'</strong>':esc(name))+'</li>').join('')+
+        '</ol><p class="small">来源按标签顺序整理并规范化配料名称。加粗表示含明确乳源词，仅供本地核对。</p></details>';
+    }
+  }
+  return h+'<div class="small">不能据此排除过敏原，请核对实际包装。</div></section>';
+}
+function tags(r){let h='';const ms={goat:'羊乳',cow:'牛乳',mixed:'混合乳源',unknown:'乳源未判定'};
   h+=`<span class="tag ${r.milk_source==='goat'?'t-go':r.milk_source==='cow'?'t-cow':''}" title="${esc(r.milk_source_basis||'')}">${ms[r.milk_source]||'乳源未判定'}</span>`;
   if(r.in_table)h+='<span class="tag t-tab">表格</span>';if(r.is_recommended)h+='<span class="tag t-rec">历史勾选</span>';
   if(r.is_expired)h+='<span class="tag t-exp">已过期</span>';
@@ -395,10 +426,10 @@ async function renderWalk(){
     +'<div class="small">'+esc(p.reg)+' · <span class="st-'+esc(p.status)+'">'+esc(p.status)+'</span> · '+esc(p.food_name)+'</div>'
     +'<div class="kv">'
     +kv('原产国',p.country)+kv('生产企业',p.company)+kv('生产工艺',p.process)+kv('批准日期',p.approve_date)
-    +kv('有效期至',p.valid_until)+kv('乳源判定',({goat:'明确羊乳词',cow:'明确牛乳词',mixed:'混合乳源词',unknown:'未判定'})[p.milk_source]||'未判定')
+    +kv('有效期至',p.valid_until)+kv('乳源判定',({goat:'羊乳',cow:'牛乳',mixed:'混合乳源',unknown:'乳源未判定'})[p.milk_source]||'未判定')
     +kv('来源更新时间',p.source_updated_at)+kv('本地观察时间',p.observed_at)+kv('法定代表人',p.legal_rep)+kv('生产地址',p.address)
     +'</div>'
-    +'<div style="margin:6px 0">'+flagsHtml(p)+'</div>';
+    +milkEvidence(p,d.milk_evidence)+'<div style="margin:6px 0">'+flagsHtml(p)+'</div>';
   if(p.remark)h+='<p class="small">备注：'+esc(p.remark)+'</p>';
   if(n.length){h+='<div class="scroll" style="max-height:46vh;margin-top:8px"><table><thead><tr><th>#</th><th>成分项目</th><th>单位</th><th class="right">每100kJ</th><th class="right">每100g/mL</th></tr></thead><tbody>';
     for(const x of n)h+=`<tr><td class="muted">${x.seq}</td><td>${esc(x.name)}</td><td>${esc(x.unit)}</td><td class="right">${esc(x.per_100kj)}</td><td class="right">${esc(x.per_100g)}</td></tr>`;
@@ -427,7 +458,8 @@ function renderCmp(d){
   h+='</tr>';
   const meta=(label,f)=>{const vs=P.map(f);const diff=new Set(vs).size>1;
     return `<tr class="grp"><td class="name">${label}</td>`+vs.map(v=>`<td class="cell ${diff?'diff':''}">${esc(v)||'—'}</td>`).join('')+'</tr>';};
-  h+=meta('原产国',p=>p.country)+meta('工艺',p=>p.process)+meta('状态',p=>p.status)+meta('有效期至',p=>p.valid_until)+meta('乳源',p=>({goat:'明确羊乳词',cow:'明确牛乳词',mixed:'混合乳源词',unknown:'未判定'})[p.milk_source]||'未判定')+meta('企业',p=>p.company);
+  h+=meta('乳源依据',p=>p.milk_source_basis);
+  h+=meta('原产国',p=>p.country)+meta('工艺',p=>p.process)+meta('状态',p=>p.status)+meta('有效期至',p=>p.valid_until)+meta('乳源',p=>({goat:'羊乳',cow:'牛乳',mixed:'混合乳源',unknown:'乳源未判定'})[p.milk_source]||'未判定')+meta('企业',p=>p.company);
   h+='</tbody><tbody>';
   h+=`<tr class="grp"><td class="name" colspan="${P.length+1}">营养成分对比（每100g / 括号内为每100kJ）</td></tr>`;
   for(const name of O){
@@ -464,14 +496,14 @@ function initFlagBar(){
 
 // —— 客观候选发现视图（不排名、不设品牌白名单）——
 async function renderRecommend(){
-  const q={flag:[...state.flags].join(','),goat:$('#fMilk').value==='goat'?'1':'',cow:$('#fMilk').value==='cow'?'1':''};
+  const q={unknown_milk:$('#fMilk').value==='unknown'?'1':'',flag:[...state.flags].join(','),mixed:$('#fMilk').value==='mixed'?'1':'',goat:$('#fMilk').value==='goat'?'1':'',cow:$('#fMilk').value==='cow'?'1':''};
   const d=await api('recommend',q);const rows=$('#fMilk').value==='unknown'?d.rows.filter(r=>r.milk_source==='unknown'):d.rows;
   let h=`<div class="legend"><b>客观候选口径</b>：1段 且 注册状态有效 且 未过期 且 未标记为本地工作表已收录；不设品牌白名单、不排序优劣、不构成推荐。当前命中 <b>${rows.length}</b> 款。营养项只表示官方营养表是否列示。</div>`;
   h+='<div class="scroll"><table class="rowlist"><thead><tr><th></th><th>品牌</th><th>产品名称</th><th>注册号</th><th>原产国</th><th>工艺</th><th>有效期至</th><th>营养表列示项</th><th></th></tr></thead><tbody>';
   for(const r of rows){const ck=state.sel.has(r.reg)?'checked':'';
     h+=`<tr><td><input type="checkbox" class="selck" data-reg="${esc(r.reg)}" ${ck}></td>`
      +`<td>${esc(r.brand)}</td><td>${esc(r.product_name)}</td><td class="muted">${esc(r.reg)}</td>`
-     +`<td>${esc(r.country)}${r.milk_source==='goat'?' <span class="tag t-go">明确羊乳词</span>':''}</td><td>${esc(r.process)}</td><td>${esc(r.valid_until)}</td>`
+     +`<td>${esc(r.country)}${r.milk_source==='goat'?' <span class="tag t-go">羊乳</span>':''}</td><td>${esc(r.process)}</td><td>${esc(r.valid_until)}</td>`
      +`<td>${flagsHtml(r)||'<span class=muted>—</span>'}</td>`
      +`<td><button class="btn ghost view" data-reg="${esc(r.reg)}">详情</button></td></tr>`;}
   h+='</tbody></table></div>';$('#v-rec').innerHTML=h;bindRec(rows);updSel();}

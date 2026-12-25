@@ -80,17 +80,33 @@ def merge_list_and_detail(
 
 
 def classify_milk_source(*texts: Any) -> tuple[str, str]:
-    """仅按明确乳源词分类；没有配料/标签证据时不把“非羊”推断成牛。"""
-    text = " ".join(str(x or "") for x in texts).lower()
-    goat = bool(re.search(r"山羊乳|绵羊乳|羊乳|羊奶", text))
-    cow = bool(re.search(r"牛乳|牛奶", text))
-    if goat and cow:
-        return "mixed", "名称文本同时出现明确牛乳与羊乳词；需以现行罐身配料表复核"
-    if goat:
-        return "goat", "名称文本出现明确羊乳/羊奶词；未核验配料占比"
-    if cow:
-        return "cow", "名称文本出现明确牛乳/牛奶词；未核验配料占比"
-    return "unknown", "官方接口不含完整配料表，名称文本不足以判定乳源"
+    """注册品名不明确时，不将普通乳粉、乳清、乳糖等当作牛乳。"""
+    name = " ".join(str(t or "") for t in texts)
+    goat = bool(re.search(r"羊[奶乳]", name))
+    cow = bool(re.search(r"(?<!牦)(?<!蒙)牛[奶乳]", name))
+    if re.search(r"牦牛[乳奶]|骆驼[乳奶]|驼[乳奶]|马[乳奶]", name):
+        return "unknown", "其他动物乳源，四类中未单列，需核对标签"
+    if cow or goat:
+        kind = "mixed" if cow and goat else "cow" if cow else "goat"
+        return kind, "注册名称明确标注" + {"cow":"牛乳","goat":"羊乳","mixed":"牛乳和羊乳"}[kind] + "，未核验全部配料"
+    return "unknown", "注册名称未指明动物来源，暂无匹配的标签依据"
+
+
+def resolve_milk_source(reg, name, food, stage, approved, expires, labels):
+    kind, basis = classify_milk_source(name, food)
+    label = labels.get(reg)
+    if not label:
+        return kind, basis
+    norm = lambda s: re.sub(r"[^a-z0-9一-鿿]", "", str(s).lower())
+    if (norm(name) != label["name"] or stage != label["stage"] or
+            not approved or not expires or approved != label["approved"] or expires != label["expires"]):
+        return kind, basis + "；外部品名、段位或注册日期不一致，未采用该标签"
+    evidence = label["basis"]
+    if "其他动物" in basis or label["kind"] == "unknown":
+        return "unknown", evidence + "；乳源有冲突或超出分类，需复核"
+    if kind not in ("unknown", label["kind"]) and label["kind"] != "mixed":
+        return "unknown", evidence + "；与注册品名冲突，需复核"
+    return label["kind"], evidence
 
 
 def expired_on(valid_until: Any, status: Any, today: date) -> bool:

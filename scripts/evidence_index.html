@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>乳源证据库 · Babyformula</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f5;color:#183f35;font:15px/1.65 "Microsoft YaHei",sans-serif}
+main{max-width:1220px;margin:auto;padding:28px 4%}header{display:flex;align-items:center;justify-content:space-between;color:#15705b;font-weight:600}header b{font: bold 23px Georgia}
+h1{font-size:30px;letter-spacing:.05em;margin:24px 0 0}p,small{color:#516d65}p{margin:6px 0 18px}nav,.bar{display:flex;gap:10px;flex-wrap:wrap}
+button,select,input{font:inherit;padding:10px 14px;border:1px solid #d4e3de;background:white;border-radius:10px;min-width:0;color:inherit}
+button,select,summary{cursor:pointer}nav button{flex:auto;text-align:left}nav strong{font:600 25px system-ui;display:block}button[aria-pressed=true]{background:#136a56;color:white}
+.bar{margin:20px 0 12px}.bar input{flex:1 1 300px}article{border-radius:14px;background:white;overflow:hidden;border:1px solid #deebe6}
+details{border-bottom:1px solid #e5eeea}summary{display:grid;grid-template-columns:2fr 1fr 1fr 24px;align-items:center;gap:12px;padding:16px 20px}
+summary:hover,details[open] summary{background:#e8f4ef}summary small{display:block}summary:after{content:'＋'}details[open] summary:after{content:'−'}
+section{padding:16px 20px;overflow-wrap:anywhere}a,strong{color:#08715c}button[aria-pressed=true] strong{color:inherit}
+ol{columns:3 235px;padding-left:30px}li{break-inside:avoid}li::marker{color:#77968c}
+footer{display:flex;align-items:center;justify-content:center;gap:16px;padding:20px}button:disabled{opacity:.4}
+@media(max-width:680px){main{padding:16px}nav{gap:6px}nav button{padding:6px;font-size:13px}nav strong{font-size:18px}summary{padding:14px;grid-template-columns:1fr auto;gap:8px}summary:after{display:none}summary>span:first-child{grid-column:1/-1}header b{font-size:19px}header{font-size:12px}}
+</style>
+<main><header><b>Babyformula</b>本地资料　__DATE__</header>
+<h1>乳源证据库</h1><p>按注册号关联监管记录与公开标签转录。展开查看判定依据、配料顺序及来源。未收录或未列示不能证明不含某种成分。</p>
+<nav></nav><div class="bar"><input id="query" type="search" placeholder="产品、企业、注册号或配料名称" aria-label="搜索"><select id="stage" aria-label="段数"><option value="">全部段数</option><option value="1">1 段</option><option value="2">2 段</option><option value="3">3 段</option></select><select id="level" aria-label="证据状态"><option value="">全部证据</option><option value="review">待复核</option></select><button id="reset">重置</button></div>
+<p id="total" aria-live="polite"></p><article></article><footer><button id="prev">上一页</button><span id="pg"></span><button id="next">下一页</button></footer>
+<small>配料采用纽奶乐官方网站的规范化标签转录，仅在注册信息匹配时显示。乳源分类供检索使用，不能用来排除过敏原。来源链接需联网打开。</small></main>
+<script>
+const rows=__ROWS__;
+const $=s=>document.querySelector(s), esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const kinds={all:'全部',cow:'牛乳',goat:'羊乳',mixed:'混合乳源',unknown:'乳源未判定'};
+const levels={ingredient:'配料明示',base_only:'仅奶基字段',name_only:'仅注册品名',conflict:'来源冲突或类别不符',insufficient:'依据不足'};
+const statuses={no_page:'无标签页',no_ingredients:'无配料转录',incomplete:'未提供完整日期',version_mismatch:'版本不匹配',matched:'版本匹配',conflict:'需复核'};
+for(const [k,v] of Object.entries({...levels,...statuses}))if(k!=='conflict'||!$('#level option[value=conflict]'))$('#level').add(new Option(v,k));
+let page=1,kind='all';
+const link=(url,label)=>url&&/^https:\/\/(?:www\.nznewmilk\.com\.cn|ypzsx\.gsxt\.gov\.cn)\//.test(url)?`<a href="${esc(url)}" rel="noopener noreferrer" target="_blank">${label} ↗</a>`:'';
+function row(r){
+ return `<details><summary><span><b>${esc(r.name)}</b><small>${esc(r.reg)} · ${esc(r.status)} · 有效期至 ${esc(r.expires)}</small></span>
+ <span>${kinds[r.milk_source]}</span><span>${levels[r.evidence_level]}<small>${statuses[r.match_status]}</small></span></summary>
+ <section><b>${esc(r.company)}</b><p>${esc(r.basis)}</p>
+ ${link(r.official_url,'官方注册资料')}　${link(r.label_url,'纽奶乐标签页')}
+ ${r.label_url?`<p>标签核验日 ${esc(r.label_date||'未提供')}　采集日 ${esc(r.label_observed.slice(0,10))}　版本 ${esc(r.label_id.slice(0,12))}</p>`:''}
+ ${r.items.length?`<b>标签配料转录 · ${r.items.length} 项</b><ol>${r.items.map(([n,a])=>'<li>'+(a?'<strong>'+esc(n)+'</strong>':esc(n))+'</li>').join('')}</ol>`:''}</section></details>`;
+}
+function draw(){
+ const q=$('#query').value.trim().toLowerCase(),l=$('#level').value,st=$('#stage').value;
+ const found=rows.filter(r=>(!st||r.stage===+st)&&(!l||(l==='review'?r.evidence_level!=='ingredient':r.evidence_level===l||r.match_status===l))&&(!q||[r.reg,r.name,r.company].some(x=>x?.toLowerCase().includes(q))||r.items.some(([n])=>n.toLowerCase().includes(q))));
+ const by=k=>k==='all'?found:found.filter(r=>r.milk_source===k);
+ $('nav').innerHTML=Object.entries(kinds).map(([k,v])=>`<button data-k="${k}" aria-pressed="${kind===k}">${v}<strong>${by(k).length}</strong></button>`).join('');
+ const list=by(kind), pages=Math.max(1,Math.ceil(list.length/25));
+ $('#total').textContent='共 '+list.length+' 条记录　·　其中 '+list.filter(x=>x.items.length).length+' 条有匹配的配料转录';
+ $('article').innerHTML=list.slice(25*(page-1),25*page).map(row).join('')||'<section>没有匹配的记录。可重置条件后重试。</section>';
+ $('#pg').textContent=page+' / '+pages;$('#prev').disabled=page<=1;$('#next').disabled=page>=pages;
+}
+$('nav').onclick=e=>{const btn=e.target.closest('button');if(btn){kind=btn.dataset.k;page=1;draw()}};
+for(const el of document.querySelectorAll('.bar input,.bar select'))el.oninput=()=>{page=1;draw()};
+$('#reset').onclick=()=>{kind='all';page=1;$('#query').value=$('#stage').value=$('#level').value='';draw()};
+for(const id of ['prev','next'])$('#'+id).onclick=()=>{page+=id==='prev'?-1:1;draw();$('#total').scrollIntoView()};
+draw();
+</script></html>

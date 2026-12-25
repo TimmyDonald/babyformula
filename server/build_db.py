@@ -23,6 +23,11 @@ except ImportError:
                               expired_on, freshness_key, merge_list_and_detail,
                               newest_record)
 
+if __package__:
+    from . import milk_evidence
+else:
+    import milk_evidence
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, "data", "raw")
 DBDIR = os.path.join(ROOT, "data")
@@ -182,7 +187,8 @@ def main():
     if not demo and os.path.exists(rp):
         rec_regs = {r["注册号"] for r in json.load(open(rp, encoding="utf-8"))}
 
-    conn = sqlite3.connect(DB)
+    target = DB + ".building"
+    conn = sqlite3.connect(target)
     conn.executescript(SCHEMA)
 
     for r in rows:
@@ -280,6 +286,9 @@ def main():
     s1 = conn.execute("SELECT COUNT(*) FROM product WHERE stage=1").fetchone()[0]
     s1v = conn.execute("SELECT COUNT(*) FROM product WHERE stage=1 AND status='有效'").fetchone()[0]
     conn.close()
+    if not demo:
+        milk_evidence.rebuild(target)
+    os.replace(target, DB)
     print(f"DB -> {DB}\nproduct={n} (detail_fetched={nf}) nutrient_rows={nn}\nstage1={s1} stage1_有效={s1v} as_of={TODAY.isoformat()}")
 
 

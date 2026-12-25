@@ -33,6 +33,19 @@ def main() -> None:
         "未验证配料不发布": "SELECT NOT EXISTS(SELECT 1 FROM ingredient_statement WHERE verification_status!='verified')",
         "未验证媒体不发布": "SELECT NOT EXISTS(SELECT 1 FROM media_asset WHERE verification_status!='verified')",
     }
+    private = ROOT / "data/private/milk/evidence.sqlite3"
+    if private.exists() and db.execute("SELECT v FROM meta WHERE k='data_mode'").fetchone()[0] == "local":
+        db.execute("ATTACH DATABASE ? AS ev", (str(private),))
+        checks.update({
+            "证据库外键": "SELECT NOT EXISTS(SELECT 1 FROM pragma_foreign_key_check(NULL,'ev'))",
+            "四类与证据一致": """SELECT COUNT(*)=(SELECT COUNT(*) FROM product)
+                FROM ev.current_evidence e JOIN product p USING(reg)
+                WHERE e.milk_source=p.milk_source AND e.content_hash=p.content_hash AND e.basis=p.milk_source_basis""",
+            "配料顺序及数量": """SELECT NOT EXISTS(SELECT 1 FROM ev.label l LEFT JOIN ev.ingredient i ON l.id=i.label_id
+                GROUP BY l.id HAVING COUNT(i.position)!=l.item_count OR COALESCE(MAX(i.position),0)!=l.item_count)""",
+            "仅用匹配的标签": """SELECT NOT EXISTS(SELECT 1 FROM ev.current_evidence
+                WHERE match_status='matched' AND (label_id IS NULL OR item_count<1 OR label_date IS NULL))"""
+        })
     failed = [name for name, sql in checks.items() if not db.execute(sql).fetchone()[0]]
     db.close()
     standalone = ROOT / "web" / "standalone.html"

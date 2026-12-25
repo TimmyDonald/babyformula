@@ -6,6 +6,11 @@ import json
 import os
 import sqlite3
 
+if __package__:
+    from . import milk_evidence
+else:
+    import milk_evidence
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(BASE)
 DB = os.path.join(ROOT, "data", "formula.db")
@@ -48,7 +53,7 @@ def main():
         "FROM product_version ORDER BY reg,is_current DESC,source_updated_at DESC")]
     c.close()
 
-    data = {"asof": meta.get("as_of", ""), "meta": meta, "flagdefs": flagdefs,
+    data = {"milk_evidence": milk_evidence.evidence() if meta.get("data_mode") == "local" else {}, "asof": meta.get("as_of", ""), "meta": meta, "flagdefs": flagdefs,
             "limits": limits, "versions": versions, "names": names, "units": units, "p": prods, "n": nut}
     dj = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
@@ -60,6 +65,7 @@ const _bool=s=>s==='1';
 function _pass(x,q){
  if(q.stage&&x.stage!=+q.stage)return false;
  if(q.status&&x.status!==q.status)return false;
+ if(q.mixed&&x.milk_source!=='mixed')return false;
  if(q.goat&&x.milk_source!=='goat')return false;
  if(q.cow&&x.milk_source!=='cow')return false;
  if(q.unknown_milk&&x.milk_source!=='unknown')return false;
@@ -78,7 +84,7 @@ function _products(q){const rows=DATA.p.filter(x=>_pass(x,q)).sort(_sortk);
  const page=+(q.page||1),size=+(q.size||50),total=rows.length;
  return {total,page,size,pages:Math.ceil(total/size)||1,rows:rows.slice((page-1)*size,(page-1)*size+size)};}
 function _recommend(q){const rows=DATA.p.filter(x=>x.stage===1&&x.status==='有效'&&!x.is_expired&&!x.in_table)
- .filter(x=>_pass(x,{flag:q.flag,goat:q.goat,cow:q.cow})).sort((a,b)=>(b.detail_fetched-a.detail_fetched)||(a.brand||'').localeCompare(b.brand||'','zh')||a.reg.localeCompare(b.reg));
+ .filter(x=>_pass(x,{flag:q.flag,goat:q.goat,cow:q.cow,mixed:q.mixed,unknown_milk:q.unknown_milk})).sort((a,b)=>(b.detail_fetched-a.detail_fetched)||(a.brand||'').localeCompare(b.brand||'','zh')||a.reg.localeCompare(b.reg));
  return {rows:rows.slice(0,+(q.size||500))};}
 function _stats(){const f=p=>DATA.p.filter(p).length;
  return {total:DATA.p.length,fetched:f(x=>x.detail_fetched),nutrients:DATA.n.length,
@@ -87,7 +93,7 @@ function _stats(){const f=p=>DATA.p.filter(p).length;
   mainstream:f(x=>x.is_mainstream),expired:f(x=>x.is_expired),
    rec_pool:f(x=>x.stage===1&&x.status==='有效'&&!x.is_expired&&!x.in_table),versions:DATA.versions.length,ingredients:0,media:0};}
 function _product(reg){const pi=_BYREG.get(reg);if(pi==null)return {error:'not found'};
-  return {product:DATA.p[pi],nutrients:_nut(pi),versions:DATA.versions.filter(v=>v.reg===reg),ingredients:[],media:[]};}
+  return {product:DATA.p[pi],milk_evidence:DATA.milk_evidence[reg],nutrients:_nut(pi),versions:DATA.versions.filter(v=>v.reg===reg),ingredients:[],media:[]};}
 function _compare(regs){const ps=regs.map(r=>DATA.p[_BYREG.get(r)]).filter(Boolean);
  const order=[],seen=new Set(),cells={};
  for(const p of ps)for(const n of _nut(_BYREG.get(p.reg))){const k=(n.name||'').trim();
@@ -117,6 +123,9 @@ const api=(p,q)=>Promise.resolve((()=>{
         raise SystemExit("api 行未找到——index.html 结构变了，请同步更新本生成器")
     html = html.replace(API_LINE, shim.replace("__DATA__", dj), 1)
     open(OUT, "w", encoding="utf-8").write(html)
+    if meta.get("data_mode") == "local" and milk_evidence.DATABASE.exists():
+        import subprocess, sys
+        subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "evidence_index.py")], check=True)
     print(f"OK {OUT}  {os.path.getsize(OUT)/1e6:.2f} MB  products={len(prods)} nut_rows={len(nut)} limits={len(limits)}")
 
 
